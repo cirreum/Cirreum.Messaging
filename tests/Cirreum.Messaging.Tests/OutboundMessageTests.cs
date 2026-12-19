@@ -69,6 +69,26 @@ public class OutboundMessageTests {
 	}
 
 	[Fact]
+	public void Null_content_is_rejected() {
+		Action[] constructors = [
+			() => _ = new OutboundMessage((byte[])null!),
+			() => _ = new OutboundMessage((string)null!),
+			() => _ = new OutboundMessage(null!, Properties()),
+			() => _ = new OutboundMessage(null!, Properties(), Properties())
+		];
+
+		constructors.Should().AllSatisfy(c => c.Should().Throw<ArgumentNullException>().WithParameterName("content"));
+	}
+
+	[Fact]
+	public void The_subject_can_be_read_from_any_message() {
+		IBaseMessage message = new OutboundMessage("payload").WithSubject("orders.created");
+
+		message.Subject.Should().Be("orders.created");
+		new OutboundMessage("payload").Subject.Should().BeEmpty();
+	}
+
+	[Fact]
 	public void Null_property_bags_are_rejected() {
 		var withNullProperties = () => new OutboundMessage("payload", null!);
 		var withNullProviderProperties = () => new OutboundMessage("payload", Properties(), null!);

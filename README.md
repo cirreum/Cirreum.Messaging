@@ -4,7 +4,7 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/Cirreum.Messaging.svg?style=flat-square&labelColor=1F1F1F&color=003D8F)](https://www.nuget.org/packages/Cirreum.Messaging/)
 [![GitHub Release](https://img.shields.io/github/v/release/cirreum/Cirreum.Messaging?style=flat-square&labelColor=1F1F1F&color=FF3B2E)](https://github.com/cirreum/Cirreum.Messaging/releases)
 [![License](https://img.shields.io/badge/license-MIT-F2F2F2?style=flat-square&labelColor=1F1F1F)](https://github.com/cirreum/Cirreum.Messaging/blob/main/LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-10.0-003D8F?style=flat-square&labelColor=1F1F1F)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-11.0-003D8F?style=flat-square&labelColor=1F1F1F)](https://dotnet.microsoft.com/)
 
 **Provider-agnostic broker abstractions for the Cirreum Messaging track — queues, topics, subscriptions, and the outbound/received message model.**
 
@@ -16,7 +16,7 @@ Cirreum.Messaging contains:
 
 - **`IMessagingClient`** — the entry point: `UseQueue` / `UseQueueSender` / `UseQueueReceiver` / `UseTopic` / `UseSubscription`, plus `UseClient<T>` to escape-hatch to the native provider client
 - **Sending** — `IMessagingQueueSender` / `IMessagingTopicSender` with single and batch operations, and `OutboundMessage` (content, subject, correlation, TTL, and the property bags below)
-- **Receiving** — `IMessagingQueueReceiver` / `IMessagingSubscriptionReceiver` with receive-one, receive-many, streaming (`ReceiveMessagesStreamAsync`), and peek; received messages expose content, the three property bags below, and the broker ack model (`Complete` / `Abandon` / `Defer` / `DeadLetter` / `RenewLock`)
+- **Receiving** — `IMessagingQueueReceiver` / `IMessagingSubscriptionReceiver` with receive-one, receive-many, streaming (`ReceiveMessagesStreamAsync`), and peek; received messages expose content, subject, the three property bags below, and the broker ack model (`Complete` / `Abandon` / `DeadLetter` / `RenewLock`)
 - **Property bags** — three, each with one owner: `ApplicationProperties` for the application's own cross-broker filterable metadata, `SystemProperties` for framework metadata a receiver reads without deserializing the payload (reserved keys, `string` values), and `ProviderProperties` for provider-specific knobs. A provider forwards the first two as supplied and never filters a system property.
 - **`ReceiverTuning`** — optional broker-level tuning applied when a receiver is created (`PrefetchCount`), via overloads of `UseQueueReceiver` / `UseSubscription`
 
@@ -43,9 +43,12 @@ public sealed class OrderQueueService(
 	public async Task ProcessOneAsync(CancellationToken ct) {
 		var received = await client.UseQueueReceiver("orders.pending.v1")
 			.ReceiveMessageAsync(cancellationToken: ct);
+		if (received is null) {
+			return; // nothing arrived in time
+		}
 		var order = JsonSerializer.Deserialize<Order>(received.ContentString);
 		// ... handle ...
-		await received.CompleteMessageAsync(ct); // or Abandon / Defer / DeadLetter
+		await received.CompleteMessageAsync(ct); // or Abandon / DeadLetter
 	}
 }
 ```
@@ -67,7 +70,12 @@ await client.UseTopic("app.notifications.v1")
 
 var received = await client.UseSubscription("app.notifications.v1", "api-head")
 	.ReceiveMessageAsync();
+if (received is not null) {
+	// ... handle + ack ...
+}
 ```
+
+Receiving or peeking a single message returns `null` when there is none.
 
 ## Property ownership
 

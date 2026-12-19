@@ -1,7 +1,7 @@
-﻿namespace Cirreum.Messaging;
+namespace Cirreum.Messaging;
 
 /// <summary>
-/// Marker interface for use with Subscription messaging.
+/// Receives messages from a topic subscription.
 /// </summary>
 public interface IMessagingSubscriptionReceiver {
 
@@ -19,15 +19,16 @@ public interface IMessagingSubscriptionReceiver {
 	// Peek
 
 	/// <summary>
-	/// Peeks a message from the queue without locking or consuming it.
+	/// Peeks a message from the subscription without locking or consuming it.
 	/// </summary>
 	/// <param name="cancellationToken">An optional <see cref="CancellationToken"/> instance to signal request 
 	/// cancellation.</param>
-	Task<IMessagingSubscriptionPeekedMessage> PeekMessageAsync(
+	/// <returns>The message, or <see langword="null"/> if there is none.</returns>
+	Task<IMessagingSubscriptionPeekedMessage?> PeekMessageAsync(
 		CancellationToken cancellationToken = default);
 
 	/// <summary>
-	/// Peeks multiple messages from the queue without locking or consuming them.
+	/// Peeks multiple messages from the subscription without locking or consuming them.
 	/// </summary>
 	/// <param name="maxMessages">The maximum number of messages to receive.</param>
 	/// <param name="cancellationToken">An optional <see cref="CancellationToken"/> instance to signal request 
@@ -45,9 +46,8 @@ public interface IMessagingSubscriptionReceiver {
 	/// a message before returning null.</param>
 	/// <param name="cancellationToken">An optional <see cref="CancellationToken"/> instance to signal request
 	/// cancellation.</param>
-	/// <returns>The received message as <see cref="IMessagingSubscriptionReceivedMessage"/> or null if no message
-	/// is available.</returns>
-	Task<IMessagingSubscriptionReceivedMessage> ReceiveMessageAsync(
+	/// <returns>The message received, or <see langword="null"/> if none arrived in time.</returns>
+	Task<IMessagingSubscriptionReceivedMessage?> ReceiveMessageAsync(
 		TimeSpan? maxWaitTime = default,
 		CancellationToken cancellationToken = default);
 

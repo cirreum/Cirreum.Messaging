@@ -1,7 +1,7 @@
-﻿namespace Cirreum.Messaging;
+namespace Cirreum.Messaging;
 
 /// <summary>
-/// 
+/// Receives messages from a queue.
 /// </summary>
 public interface IMessagingQueueReceiver {
 
@@ -13,14 +13,16 @@ public interface IMessagingQueueReceiver {
 	// Peek
 
 	/// <summary>
-	/// Peeks an <see cref="IMessagingQueueReceivedMessage"/> message from the queue without locking or
+	/// Peeks an <see cref="IMessagingQueuePeekedMessage"/> message from the queue without locking or
 	/// consuming it.
 	/// </summary>
-	Task<IMessagingQueuePeekedMessage> PeekMessageAsync(
+	/// <param name="cancellationToken">The token to monitor for cancellation requests.</param>
+	/// <returns>The message, or <see langword="null"/> if there is none.</returns>
+	Task<IMessagingQueuePeekedMessage?> PeekMessageAsync(
 		CancellationToken cancellationToken = default);
 
 	/// <summary>
-	/// Peeks multiple <see cref="IMessagingQueueReceivedMessage"/> messages from the queue without locking
+	/// Peeks multiple <see cref="IMessagingQueuePeekedMessage"/> messages from the queue without locking
 	/// or consuming them.
 	/// </summary>
 	Task<IReadOnlyList<IMessagingQueuePeekedMessage>> PeekMessagesAsync(
@@ -37,8 +39,8 @@ public interface IMessagingQueueReceiver {
 	/// for a message before returning null if no messages are available.</param>
 	/// <param name="cancellationToken">An optional <see cref="CancellationToken"/> instance to signal
 	/// the request to cancel the operation.</param>
-	/// <returns>The message received. Returns null if no message is found.</returns>
-	Task<IMessagingQueueReceivedMessage> ReceiveMessageAsync(
+	/// <returns>The message received, or <see langword="null"/> if none arrived in time.</returns>
+	Task<IMessagingQueueReceivedMessage?> ReceiveMessageAsync(
 		TimeSpan? maxWaitTime = default,
 		CancellationToken cancellationToken = default);
 

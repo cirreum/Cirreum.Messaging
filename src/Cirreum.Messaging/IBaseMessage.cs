@@ -35,4 +35,9 @@ public interface IBaseMessage {
 	/// </summary>
 	string ReplyTo { get; }
 
+	/// <summary>
+	/// Gets the subject of the message, used for filtering and routing. Empty when the message has none.
+	/// </summary>
+	string Subject { get; }
+
 }

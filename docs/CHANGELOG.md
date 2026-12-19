@@ -12,6 +12,22 @@ guides linked at the bottom of each entry.
 
 ## [Unreleased]
 
+### Added
+
+- `Subject` on `IBaseMessage`, so a received message has it too. It was only in the provider properties.
+
+### Changed
+
+- Targets `net11.0`.
+- `ReceiveMessageAsync` and `PeekMessageAsync` return a nullable message. They were documented to return null when there
+  is no message, but the type did not say so.
+- `OutboundMessage` rejects null content when it is created. Null bytes were accepted, and sent as an empty message.
+
+### Removed
+
+- `IMessagingReceivedMessage.DeferMessageAsync`. Deferring is an Azure Service Bus feature, and the contract had no way
+  to receive a deferred message. Use `UseClient<ServiceBusClient>`. See [MIGRATION-v3](MIGRATION-v3.md).
+
 ### Updated
 
 - Updated NuGet packages.

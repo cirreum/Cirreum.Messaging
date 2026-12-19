@@ -108,9 +108,7 @@ public class OutboundMessage : IMessagingSendableMessage {
 		return this;
 	}
 
-	/// <summary>
-	/// Gets or sets the subject or topic of the message for filtering and routing.
-	/// </summary>
+	/// <inheritdoc/>
 	public string Subject { get; set; } = "";
 	/// <summary>
 	/// Convenience method to assign the subject and return this instance
@@ -130,6 +128,7 @@ public class OutboundMessage : IMessagingSendableMessage {
 	/// </summary>
 	/// <param name="content">The raw content of the message.</param>
 	public OutboundMessage(byte[] content) {
+		ArgumentNullException.ThrowIfNull(content);
 		this.Content = content;
 	}
 
@@ -138,6 +137,7 @@ public class OutboundMessage : IMessagingSendableMessage {
 	/// </summary>
 	/// <param name="content">The raw content of the message from a string.</param>
 	public OutboundMessage(string content) {
+		ArgumentNullException.ThrowIfNull(content);
 		this.Content = Encoding.UTF8.GetBytes(content);
 	}
 
@@ -148,6 +148,7 @@ public class OutboundMessage : IMessagingSendableMessage {
 	/// <param name="applicationProperties">The application's metadata to associate with the message. Copied;
 	/// the message does not retain a reference to the supplied instance.</param>
 	public OutboundMessage(string content, IDictionary<string, object> applicationProperties) {
+		ArgumentNullException.ThrowIfNull(content);
 		ArgumentNullException.ThrowIfNull(applicationProperties);
 		this.Content = Encoding.UTF8.GetBytes(content);
 		this.ApplicationProperties = new Dictionary<string, object>(applicationProperties);
@@ -162,6 +163,7 @@ public class OutboundMessage : IMessagingSendableMessage {
 	/// <param name="providerProperties">The provider-specific properties for additional message details. Copied;
 	/// the message does not retain a reference to the supplied instance.</param>
 	public OutboundMessage(string content, IDictionary<string, object> applicationProperties, IDictionary<string, object> providerProperties) {
+		ArgumentNullException.ThrowIfNull(content);
 		ArgumentNullException.ThrowIfNull(applicationProperties);
 		ArgumentNullException.ThrowIfNull(providerProperties);
 		this.Content = Encoding.UTF8.GetBytes(content);
